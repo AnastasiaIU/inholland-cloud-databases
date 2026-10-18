@@ -1,0 +1,14 @@
+namespace WidgetStore.Infrastructure.CosmosDb;
+
+public sealed class CosmosDbSettings
+{
+    public const string SectionName = "CosmosDb";
+
+    public required string Endpoint { get; init; }
+
+    public required string Key { get; init; }
+
+    public required string DatabaseName { get; init; }
+
+    public required string ProductsContainerName { get; init; }
+}
