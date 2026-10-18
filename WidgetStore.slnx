@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WidgetStore.Api/WidgetStore.Api.csproj" />
+    <Project Path="src/WidgetStore.Application/WidgetStore.Application.csproj" />
+    <Project Path="src/WidgetStore.Infrastructure/WidgetStore.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/WidgetStore.Functions/">
+    <Project Path="src/WidgetStore.Functions/WidgetStore_Functions.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/WidgetStore.Tests/WidgetStore.Tests.csproj" />
+  </Folder>
+</Solution>
