@@ -1,8 +1,11 @@
 using Microsoft.Azure.Cosmos;
+using Azure.Storage.Queues;
+using Azure.Storage.Queues.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WidgetStore.Application.Abstractions;
 using WidgetStore.Infrastructure.CosmosDb;
+using WidgetStore.Infrastructure.QueueStorage;
 
 namespace WidgetStore.Infrastructure;
 
@@ -36,6 +39,28 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, CosmosProductRepository>();
 
         services.AddSingleton<CosmosDbInitializer>();
+
+        var queueSettings = configuration
+            .GetSection(QueueStorageSettings.SectionName)
+            .Get<QueueStorageSettings>()
+            ?? throw new InvalidOperationException(
+                "Queue Storage configuration is missing.");
+
+        services.AddSingleton(queueSettings);
+
+        services.AddSingleton(_ =>
+        {
+            var options = new QueueClientOptions
+            {
+                MessageEncoding = QueueMessageEncoding.Base64
+            };
+
+            return new QueueServiceClient(
+                queueSettings.ConnectionString,
+                options);
+        });
+
+        services.AddScoped<IOrderQueue, AzureOrderQueue>();
 
         return services;
     }
