@@ -1,0 +1,26 @@
+services:
+  cosmos:
+    image: mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-latest
+    container_name: widgetstore-cosmos
+    ports:
+      - "8081:8081"
+      - "8080:8080"
+      - "1234:1234"
+    environment:
+      AZURE_COSMOS_EMULATOR_PARTITION_COUNT: "4"
+    volumes:
+      - cosmos-data:/data
+
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    container_name: widgetstore-azurite
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --location /data --debug /data/debug.log
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+    volumes:
+      - azurite-data:/data
+
+volumes:
+  cosmos-data:
+  azurite-data:

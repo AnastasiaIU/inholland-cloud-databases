@@ -55,3 +55,38 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+## Visual Studio Ignore Rules
+.vs/
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Visual Studio Tools for Unity
+SyntaxCheck/
+
+## ClickOnce stuff
+publish/
+
+## Publish Web output
+*.Publish.xml
+*.pubxml
+*.pubxml.user
+
+# Ignore the entire .vscode folder by default
+.vscode/*
+
+# But do NOT ignore team-shared configuration files
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+!.vscode/*.code-snippets
+
+# Ignore local workspace files and extensions
+!.vscode/*.code-workspace
+*.vsix
