@@ -2,6 +2,7 @@ using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using WidgetStore.Api.Contracts.Orders;
 using WidgetStore.Application.Orders.Commands;
+using WidgetStore.Application.Orders.Queries;
 
 namespace WidgetStore.Api.Controllers;
 
@@ -29,7 +30,7 @@ public sealed class OrdersController(IMediator mediator) : ControllerBase
                 cancellationToken);
 
             return AcceptedAtAction(
-                nameof(GetOrderPlaceholder),
+                nameof(GetOrder),
                 new
                 {
                     customerId,
@@ -51,17 +52,17 @@ public sealed class OrdersController(IMediator mediator) : ControllerBase
     }
 
     [HttpGet("{orderId}")]
-    public IActionResult GetOrderPlaceholder(
+    public async Task<IActionResult> GetOrder(
         string customerId,
-        string orderId)
+        string orderId,
+        CancellationToken cancellationToken)
     {
-        return StatusCode(
-            StatusCodes.Status501NotImplemented,
-            new
-            {
-                message = "Order retrieval will be implemented next.",
-                customerId,
-                orderId
-            });
+        var order = await mediator.Send(
+            new GetOrderQuery(customerId, orderId),
+            cancellationToken);
+
+        return order is null
+            ? NotFound()
+            : Ok(order);
     }
 }
