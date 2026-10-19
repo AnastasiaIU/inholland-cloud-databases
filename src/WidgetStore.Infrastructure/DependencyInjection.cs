@@ -1,6 +1,5 @@
 using Microsoft.Azure.Cosmos;
 using Azure.Storage.Queues;
-using Azure.Storage.Queues.Models;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WidgetStore.Application.Abstractions;
@@ -37,6 +36,7 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IProductRepository, CosmosProductRepository>();
+        services.AddScoped<IOrderRepository, CosmosOrderRepository>();
 
         services.AddSingleton<CosmosDbInitializer>();
 

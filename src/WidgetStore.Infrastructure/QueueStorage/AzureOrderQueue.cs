@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Azure.Storage.Queues;
-using Azure.Storage.Queues.Models;
 using WidgetStore.Application.Abstractions;
 using WidgetStore.Application.Orders.Models;
 
@@ -10,6 +9,11 @@ public sealed class AzureOrderQueue(
     QueueServiceClient queueServiceClient,
     QueueStorageSettings settings) : IOrderQueue
 {
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+    };
+
     public async Task SendAsync(
         PlaceOrderMessage message,
         CancellationToken cancellationToken = default)
@@ -20,7 +24,8 @@ public sealed class AzureOrderQueue(
         await queueClient.CreateIfNotExistsAsync(
             cancellationToken: cancellationToken);
 
-        var json = JsonSerializer.Serialize(message);
+        var json = JsonSerializer.Serialize(
+            message, JsonOptions);
 
         await queueClient.SendMessageAsync(
             json, cancellationToken);
