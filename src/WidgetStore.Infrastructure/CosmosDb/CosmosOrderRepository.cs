@@ -1,6 +1,8 @@
-﻿using System.Net;
+﻿using Azure;
 using Microsoft.Azure.Cosmos;
+using System.Net;
 using WidgetStore.Application.Abstractions;
+using WidgetStore.Application.Common;
 using WidgetStore.Application.Orders.Models;
 
 namespace WidgetStore.Infrastructure.CosmosDb;
@@ -53,5 +55,90 @@ public sealed class CosmosOrderRepository(
         {
             return null;
         }
+    }
+
+    public async Task<Order?> MarkAsShippedAsync(
+        string customerId,
+        string orderId,
+        string etag,
+        DateTimeOffset shippingDate,
+        double processingTimeHours,
+        CancellationToken cancellationToken = default)
+    {
+        var requestOptions = new PatchItemRequestOptions
+        {
+            IfMatchEtag = etag
+        };
+
+        try
+        {
+            var response = await Container.PatchItemAsync<Order>(
+                id: orderId,
+                partitionKey: new PartitionKey(customerId),
+                patchOperations:
+                [
+                    PatchOperation.Set(
+                    "/status",
+                    "Shipped"),
+
+                PatchOperation.Set(
+                    "/shippingDate",
+                    shippingDate),
+
+                PatchOperation.Set(
+                    "/processingTimeHours",
+                    processingTimeHours)
+                ],
+                requestOptions: requestOptions,
+                cancellationToken: cancellationToken);
+
+            return response.Resource;
+        }
+        catch (CosmosException exception)
+            when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+        catch (CosmosException exception)
+            when (exception.StatusCode ==
+                  HttpStatusCode.PreconditionFailed)
+        {
+            throw new ConcurrencyException(
+                "The order was changed by another operation. "
+                + "Retrieve the latest order and try again.");
+        }
+    }
+
+    public async Task<IReadOnlyList<Order>> GetByCustomerAsync(
+        string customerId,
+        CancellationToken cancellationToken = default)
+    {
+        var query = new QueryDefinition(
+                """
+            SELECT *
+            FROM orders o
+            WHERE o.customerId = @customerId
+            ORDER BY o.orderDate DESC
+            """)
+            .WithParameter("@customerId", customerId);
+
+        using var iterator = Container.GetItemQueryIterator<Order>(
+            query,
+            requestOptions: new QueryRequestOptions
+            {
+                PartitionKey = new PartitionKey(customerId)
+            });
+
+        var orders = new List<Order>();
+
+        while (iterator.HasMoreResults)
+        {
+            var response = await iterator.ReadNextAsync(
+                cancellationToken);
+
+            orders.AddRange(response);
+        }
+
+        return orders;
     }
 }

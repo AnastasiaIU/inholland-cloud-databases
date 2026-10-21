@@ -12,4 +12,16 @@ public interface IOrderRepository
         string customerId,
         string orderId,
         CancellationToken cancellationToken = default);
+
+    Task<Order?> MarkAsShippedAsync(
+        string customerId,
+        string orderId,
+        string etag,
+        DateTimeOffset shippingDate,
+        double processingTimeHours,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Order>> GetByCustomerAsync(
+        string customerId,
+        CancellationToken cancellationToken = default);
 }

@@ -30,4 +30,8 @@ public sealed class Order
 
     [JsonProperty("sourceMessageId")]
     public required string SourceMessageId { get; init; }
+
+    [JsonProperty("_etag")]
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string? ETag { get; set; }
 }
