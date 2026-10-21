@@ -1,5 +1,4 @@
-﻿using Azure;
-using Microsoft.Azure.Cosmos;
+﻿using Microsoft.Azure.Cosmos;
 using System.Net;
 using WidgetStore.Application.Abstractions;
 using WidgetStore.Application.Common;
@@ -140,5 +139,46 @@ public sealed class CosmosOrderRepository(
         }
 
         return orders;
+    }
+
+    public async Task<OrderProcessingMetrics> GetProcessingMetricsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var query = new QueryDefinition(
+            """
+        SELECT VALUE o.processingTimeHours
+        FROM orders o
+        WHERE o.status = "Shipped"
+          AND IS_DEFINED(o.processingTimeHours)
+          AND NOT IS_NULL(o.processingTimeHours)
+        """);
+
+        using var iterator =
+            Container.GetItemQueryIterator<double>(query);
+
+        var processingTimes = new List<double>();
+
+        while (iterator.HasMoreResults)
+        {
+            var response = await iterator.ReadNextAsync(
+                cancellationToken);
+
+            processingTimes.AddRange(response);
+        }
+
+        if (processingTimes.Count == 0)
+        {
+            return new OrderProcessingMetrics(
+                ShippedOrderCount: 0,
+                AverageProcessingTimeHours: 0,
+                MinimumProcessingTimeHours: 0,
+                MaximumProcessingTimeHours: 0);
+        }
+
+        return new OrderProcessingMetrics(
+            ShippedOrderCount: processingTimes.Count,
+            AverageProcessingTimeHours: processingTimes.Average(),
+            MinimumProcessingTimeHours: processingTimes.Min(),
+            MaximumProcessingTimeHours: processingTimes.Max());
     }
 }

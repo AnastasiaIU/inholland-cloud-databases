@@ -24,4 +24,7 @@ public interface IOrderRepository
     Task<IReadOnlyList<Order>> GetByCustomerAsync(
         string customerId,
         CancellationToken cancellationToken = default);
+
+    Task<OrderProcessingMetrics> GetProcessingMetricsAsync(
+        CancellationToken cancellationToken = default);
 }
