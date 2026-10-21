@@ -6,6 +6,7 @@ namespace WidgetStore.Application.Orders.Commands;
 
 public sealed class PlaceOrderCommandHandler(
     IProductRepository productRepository,
+    ICustomerRepository customerRepository,
     IOrderQueue orderQueue)
     : IRequestHandler<PlaceOrderCommand, string>
 {
@@ -22,6 +23,16 @@ public sealed class PlaceOrderCommandHandler(
         {
             throw new ArgumentException(
                 "An order must contain at least one product.");
+        }
+
+        var customer = await customerRepository.GetByIdAsync(
+            request.CustomerId,
+            cancellationToken);
+
+        if (customer is null)
+        {
+            throw new ArgumentException(
+                $"Customer '{request.CustomerId}' was not found.");
         }
 
         var orderItems = new List<OrderItem>();
