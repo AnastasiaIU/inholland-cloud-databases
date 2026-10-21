@@ -1,8 +1,10 @@
-using Microsoft.Azure.Cosmos;
+using Azure.Storage.Blobs;
 using Azure.Storage.Queues;
+using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using WidgetStore.Application.Abstractions;
+using WidgetStore.Infrastructure.BlobStorage;
 using WidgetStore.Infrastructure.CosmosDb;
 using WidgetStore.Infrastructure.QueueStorage;
 
@@ -63,6 +65,20 @@ public static class DependencyInjection
         });
 
         services.AddScoped<IOrderQueue, AzureOrderQueue>();
+
+        var blobSettings = configuration
+            .GetSection(BlobStorageSettings.SectionName)
+            .Get<BlobStorageSettings>()
+            ?? throw new InvalidOperationException(
+                "Blob Storage configuration is missing.");
+
+        services.AddSingleton(blobSettings);
+
+        services.AddSingleton(_ =>
+            new BlobServiceClient(
+                blobSettings.ConnectionString));
+
+        services.AddScoped<IProductImageStorage, AzureProductImageStorage>();
 
         return services;
     }

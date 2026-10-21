@@ -71,4 +71,36 @@ public sealed class ProductsController(IMediator mediator) : ControllerBase
             ? NotFound()
             : Ok(product);
     }
+
+    [HttpPost("product-images")]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> UploadProductImage(
+        IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            await using var stream =
+                file.OpenReadStream();
+
+            var image = await mediator.Send(
+                new UploadProductImageCommand(
+                    stream,
+                    file.FileName,
+                    file.ContentType,
+                    file.Length),
+                cancellationToken);
+
+            return Created(
+                image.Url,
+                image);
+        }
+        catch (ArgumentException exception)
+        {
+            return BadRequest(new
+            {
+                error = exception.Message
+            });
+        }
+    }
 }
