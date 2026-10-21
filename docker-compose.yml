@@ -21,6 +21,20 @@ services:
     volumes:
       - azurite-data:/data
 
+  k6:
+    image: grafana/k6:latest
+    profiles:
+      - load-test
+    volumes:
+      - ./tests/WidgetStore.LoadTests:/scripts:ro
+      - ./tests/WidgetStore.LoadTests/results:/results
+    environment:
+      BASE_URL: http://host.docker.internal:5008
+      CUSTOMER_ID: ${CUSTOMER_ID}
+      PRODUCT_ID: ${PRODUCT_ID}
+      CATEGORY_ID: ${CATEGORY_ID:-widgets}
+    command: run --summary-export=/results/order-load-summary.json /scripts/order-load-test.js
+
 volumes:
   cosmos-data:
   azurite-data:
