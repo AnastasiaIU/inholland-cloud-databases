@@ -1,6 +1,104 @@
 @WidgetStore.Api_HostAddress = http://localhost:5008
+@categoryId = widgets
+@customerId = customer-replace-me
+@productId = product-replace-me
+@orderId = order-replace-me
+@imagePath = C:/replace-with-path/widget.jpg
 
-GET {{WidgetStore.Api_HostAddress}}/weatherforecast/
+### Health check: list products in a category
+GET {{WidgetStore.Api_HostAddress}}/api/categories/{{categoryId}}/products
 Accept: application/json
 
-###
+### Create a product
+POST {{WidgetStore.Api_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "categoryId": "{{categoryId}}",
+  "name": "Blue Widget",
+  "description": "A durable steel widget",
+  "price": 19.95,
+  "imageBlobName": null,
+  "isAvailable": true
+}
+
+### Get one product
+GET {{WidgetStore.Api_HostAddress}}/api/categories/{{categoryId}}/products/{{productId}}
+Accept: application/json
+
+### Upload a product image
+POST {{WidgetStore.Api_HostAddress}}/api/product-images
+Content-Type: multipart/form-data; boundary=WidgetStoreBoundary
+
+--WidgetStoreBoundary
+Content-Disposition: form-data; name="file"; filename="widget.jpg"
+Content-Type: image/jpeg
+
+< {{imagePath}}
+--WidgetStoreBoundary--
+
+### Create a customer
+POST {{WidgetStore.Api_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Anna Smith",
+  "email": "anna@example.com",
+  "address": {
+    "street": "Example Street 10",
+    "city": "Haarlem",
+    "postalCode": "2000 AA",
+    "country": "NL"
+  }
+}
+
+### Get one customer
+GET {{WidgetStore.Api_HostAddress}}/api/customers/{{customerId}}
+Accept: application/json
+
+### Get customer information intended for sharing
+GET {{WidgetStore.Api_HostAddress}}/api/customers/{{customerId}}/shared-information
+Accept: application/json
+
+### Place an order
+POST {{WidgetStore.Api_HostAddress}}/api/customers/{{customerId}}/orders
+Content-Type: application/json
+
+{
+  "items": [
+    {
+      "productId": "{{productId}}",
+      "categoryId": "{{categoryId}}",
+      "quantity": 2
+    }
+  ]
+}
+
+### Get all orders of a customer
+GET {{WidgetStore.Api_HostAddress}}/api/customers/{{customerId}}/orders
+Accept: application/json
+
+### Get one order
+GET {{WidgetStore.Api_HostAddress}}/api/customers/{{customerId}}/orders/{{orderId}}
+Accept: application/json
+
+### Mark an order as shipped
+PUT {{WidgetStore.Api_HostAddress}}/api/customers/{{customerId}}/orders/{{orderId}}/shipping
+Content-Type: application/json
+
+{
+  "shippingDate": "2026-10-21T12:00:00Z"
+}
+
+### Add an anonymous product review
+POST {{WidgetStore.Api_HostAddress}}/api/products/{{productId}}/reviews
+Content-Type: application/json
+
+{
+  "categoryId": "{{categoryId}}",
+  "text": "A useful and durable widget."
+}
+
+### Get reviews for a product
+GET {{WidgetStore.Api_HostAddress}}/api/products/{{productId}}/reviews
+Accept: application/json
