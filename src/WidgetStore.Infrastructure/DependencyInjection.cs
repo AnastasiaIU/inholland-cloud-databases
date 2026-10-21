@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, CosmosProductRepository>();
         services.AddScoped<IOrderRepository, CosmosOrderRepository>();
         services.AddScoped<ICustomerRepository, CosmosCustomerRepository>();
+        services.AddScoped<IReviewRepository, CosmosReviewRepository>();
 
         services.AddSingleton<CosmosDbInitializer>();
 

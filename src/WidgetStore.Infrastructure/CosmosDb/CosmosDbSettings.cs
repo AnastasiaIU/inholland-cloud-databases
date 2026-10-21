@@ -15,4 +15,6 @@ public sealed class CosmosDbSettings
     public required string OrdersContainerName { get; init; }
 
     public required string CustomersContainerName { get; init; }
+
+    public required string ReviewsContainerName { get; init; }
 }

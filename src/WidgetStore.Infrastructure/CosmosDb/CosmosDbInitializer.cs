@@ -26,5 +26,10 @@ public sealed class CosmosDbInitializer(
             new ContainerProperties(
                 settings.CustomersContainerName,
                 partitionKeyPath: "/id"));
+
+        await databaseResponse.Database.CreateContainerIfNotExistsAsync(
+            new ContainerProperties(
+                settings.ReviewsContainerName,
+                partitionKeyPath: "/productId"));
     }
 }
